@@ -799,4 +799,217 @@ function VT(x){
     <span class="bulb" style="top:14px;left:6%"></span><span class="bulb" style="top:30px;left:22%;animation-delay:.6s"></span><span class="bulb" style="top:40px;left:40%;animation-delay:1.2s"></span><span class="bulb" style="top:38px;left:58%;animation-delay:.3s"></span><span class="bulb" style="top:26px;left:76%;animation-delay:1.7s"></span><span class="bulb" style="top:12px;left:92%;animation-delay:.9s"></span>
     <div class="ct"><div class="sm">Sommerfest</div><div class="nm">Nacht im Garten</div><div class="sm">1. August 2026 · Familie Kern</div></div></div>`;
   case 11:return `<div class="vt v11">
-    <div class="ct"><div class="nm">ABI <span class="pk">2026</span></div><div class="sm" style="margin-top:10px">27 �
+    <div class="ct"><div class="nm">ABI <span class="pk">2026</span></div><div class="sm" style="margin-top:10px">27 · 06 · GESCHAFFT · STADTHALLE</div></div></div>`;
+  case 12:return `<div class="vt v12">
+    <div class="frame"></div>
+    <div class="ct"><div class="sm">Einladung</div><div class="ln"></div><div class="nm">Dinner bei Marlene</div><div class="ln"></div><div class="sm">14. Februar 2027</div></div></div>`;
+ }
+}
+function grid(f="alle"){
+  document.getElementById('tgrid').innerHTML=T.filter(x=>f==="alle"||x.c===f).map(x=>`
+  <div class="tc rv in">
+    <div class="th" style="background:${x.bg}">
+      ${VT(x)}
+      <span class="badge">${x.tag}</span>
+      <div class="hover-cta">
+        <button class="btn btn-o" style="border-color:#fff;color:#fff" onclick="preview(${x.id})">Vorschau</button>
+        <button class="btn btn-g" onclick="startCheckout('Premium',39,${x.id})">Wählen</button>
+      </div>
+    </div>
+    <div class="cb">
+      <h3>${x.n}</h3><p>${x.d}</p>
+      <div class="cf"><span class="pr">ab ${x.p} €</span><span class="stars">★★★★★</span></div>
+    </div>
+  </div>`).join('');
+}
+grid();
+document.getElementById('filters').addEventListener('click',e=>{
+  if(!e.target.dataset.f)return;
+  document.querySelectorAll('.fc').forEach(c=>c.classList.remove('on'));
+  e.target.classList.add('on');grid(e.target.dataset.f);
+});
+
+/* ============ LIVE STUDIO ============ */
+const OCC={
+ hochzeit:{e:"Wir heiraten",r:"Jetzt zusagen",im:"photo-1519741497674-611481863552"},
+ geburtstag:{e:"Wir feiern",r:"Ich bin dabei!",im:"photo-1530103862676-de8c9debad1d"},
+ taufe:{e:"Taufe",r:"Zusagen",im:"photo-1519689680058-324335c77eba"},
+ party:{e:"Ihr seid eingeladen",r:"Bin dabei 🥂",im:"photo-1492684223066-81342ee5ff30"}
+};
+let occ="hochzeit";
+const $=id=>document.getElementById(id);
+function slug(s){return s.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/&/g,'und').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'meine-feier'}
+function fmtDate(v){
+  if(!v)return"";
+  const d=new Date(v+"T00:00:00");
+  return d.toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'}).toUpperCase();
+}
+function studio(){
+  const n=$('stNames').value||"Deine Feier";
+  $('lvNames').textContent=n;
+  $('lvEye').textContent=OCC[occ].e;
+  $('lvRsvp').textContent=OCC[occ].r;
+  $('lvPh').style.backgroundImage=`url('https://images.unsplash.com/${OCC[occ].im}?w=900&q=60&auto=format&fit=crop')`;
+  const parts=[fmtDate($('stDate').value),($('stPlace').value||"").toUpperCase()].filter(Boolean);
+  $('lvMeta').textContent=parts.join(" · ");
+  $('stUrl').textContent="festiva.de/"+slug(n);
+}
+['stNames','stDate','stPlace'].forEach(id=>$(id).addEventListener('input',studio));
+$('occRow').addEventListener('click',e=>{
+  if(!e.target.dataset.o)return;
+  occ=e.target.dataset.o;
+  document.querySelectorAll('.occ').forEach(o=>o.classList.remove('on'));
+  e.target.classList.add('on');studio();
+});
+$('palRow').addEventListener('click',e=>{
+  const b=e.target.closest('.pal');if(!b)return;
+  document.querySelectorAll('.pal').forEach(p=>p.classList.remove('on'));
+  b.classList.add('on');
+  $('lvTint').style.background=b.dataset.tn;
+  $('lvRsvp').style.background=b.dataset.c;
+});
+/* countdown */
+function tick(){
+  const v=$('stDate').value;if(!v)return;
+  let diff=new Date(v+"T15:00:00")-new Date();
+  if(diff<0)diff=0;
+  $('cD').textContent=Math.floor(diff/864e5);
+  $('cH').textContent=Math.floor(diff/36e5)%24;
+  $('cM').textContent=Math.floor(diff/6e4)%60;
+  $('cS').textContent=Math.floor(diff/1e3)%60;
+}
+setInterval(tick,1000);tick();studio();
+
+/* ============ MODALS ============ */
+function openM(id){$(id).classList.add('open')}
+function closeM(id){$(id).classList.remove('open')}
+document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open')}));
+function scrollTo2(id){$(id).scrollIntoView({behavior:'smooth'})}
+
+/* ============ AUTH (Demo) ============ */
+let reg=false;
+function authMode(r){
+  reg=r;
+  $('nmF').style.display=r?'block':'none';
+  $('auT').textContent=r?'Konto erstellen':'Willkommen zurück';
+  $('auS').textContent=r?'Kostenlos registrieren — in 30 Sekunden.':'Melde dich an, um deine Feier-Seite zu gestalten.';
+  $('auB').textContent=r?'Registrieren':'Anmelden';
+  $('sw1').style.display=r?'none':'block';
+  $('sw2').style.display=r?'block':'none';
+}
+function doLogin(){
+  const em=$('email').value.trim();
+  if(!em||!em.includes('@')){toast('Bitte gib eine gültige E-Mail ein.');return}
+  const nm=reg?($('regName').value.trim()||em.split('@')[0]):em.split('@')[0];
+  user={name:nm.charAt(0).toUpperCase()+nm.slice(1)};
+  $('loginBtn').style.display='none';
+  $('chipUser').style.display='flex';
+  $('uName').textContent=user.name;
+  $('avL').textContent=user.name[0].toUpperCase();
+  closeM('mLogin');
+  toast(`Willkommen, ${user.name}! ✨`);
+  if(order.pending){order.pending=false;openCo()}
+}
+function logout(){
+  user=null;
+  $('loginBtn').style.display='inline-block';
+  $('chipUser').style.display='none';
+  toast('Du wurdest abgemeldet.');
+}
+
+/* ============ PREVIEW ============ */
+const TLS={
+ hochzeit:[["15:00","Empfang mit Sekt & Musik"],["16:00","Freie Trauung im Rosengarten"],["18:30","Dinner an der Festtafel"],["21:00","Eröffnungstanz & Party"]],
+ geburtstag:[["17:00","Ankommen & Aperitif"],["18:30","Buffet öffnet"],["20:00","Überraschung 🤫"],["21:00","Tanzen bis spät"]],
+ baby:[["14:00","Empfang mit Kaffee & Kuchen"],["15:00","Zeremonie / Spiele"],["16:30","Geschenke & Fotos"],["18:00","Gemütlicher Ausklang"]],
+ jubilaeum:[["16:00","Sektempfang"],["17:00","Festakt & Reden"],["19:00","Galadinner"],["21:30","Tanz & Feuerwerk"]],
+ party:[["19:00","Doors open 🚪"],["20:00","Food & Drinks"],["22:00","DJ-Set startet"],["02:00","Afterhour für die Harten"]]
+};
+const GBQ=[
+ ["Omi Christa","Ich freue mich riesig auf euch! 💛"],
+ ["Tobi","Musikwunsch ist eingetragen — ihr wisst, welcher. 😎"],
+ ["Fam. Berger","Wir kommen zu viert und bringen gute Laune mit!"]
+];
+function preview(id){
+  const x=T.find(t=>t.id===id);order.tpl=x;
+  $('pvT').textContent=x.n;
+  const gal=T.filter(t=>t.c===x.c&&t.id!==x.id).concat(T.filter(t=>t.c!==x.c)).slice(0,3);
+  const tl=TLS[x.c]||TLS.party;
+  $('pvF').innerHTML=`
+   <div class="pvv" style="background:${x.bg}">${VT(x)}</div>
+   <div style="display:flex;justify-content:center;gap:10px;padding:16px;background:#fff;font-family:'Outfit';font-size:.85rem;color:var(--ink-2);border-bottom:1px solid rgba(31,27,22,.07)">
+     <b style="color:var(--gold-deep)">⏳ Noch 52 Tage</b> · 11 Std. · 26 Min. bis zum Fest
+   </div>
+   <div class="tl"><h5>Der Tag im Überblick</h5>
+     ${tl.map(([t,d])=>`<div class="tl-i"><span class="t">${t}</span><span class="dd"></span><p>${d}</p></div>`).join('')}
+   </div>
+   <div class="pv-gal"><h5>Momente & Galerie</h5>
+     <div class="gg">${gal.map(g=>`<div class="gi" style="background-image:url('${g.im}')"></div>`).join('')}</div>
+     <p style="font-size:.78rem;color:var(--mute);margin-top:10px;font-weight:300">Deine Gäste laden hier nach dem Fest ihre Fotos hoch. 📸</p>
+   </div>
+   <div class="gb"><h5>Gästebuch</h5>
+     ${GBQ.map(([w,q])=>`<div class="gq"><b>${w}:</b> ${q}</div>`).join('')}
+   </div>
+   <div class="live-sec" style="background:var(--cream)"><div><h5 style="font-family:'Fraunces',serif;font-size:1.2rem">Bist du dabei?</h5><p>Wir freuen uns auf dich!</p></div>
+   <button class="rsvp-b" style="background:${x.bg}" onclick="toast('Im echten Template landet die Zusage direkt bei dir. ✨')">Jetzt zusagen</button></div>`;
+  $('pvGo').onclick=()=>{closeM('mPrev');startCheckout('Premium',39,x.id)};
+  openM('mPrev');
+}
+
+/* ============ CHECKOUT ============ */
+function startCheckout(plan,price,tplId){
+  order.plan=plan;order.price=price;
+  if(tplId)order.tpl=T.find(t=>t.id===tplId);
+  if(!order.tpl)order.tpl=T[0];
+  if(!user){order.pending=true;openM('mLogin');toast('Bitte melde dich zuerst an.');return}
+  openCo();
+}
+function openCo(){
+  $('suT').textContent=order.tpl.n;
+  $('suP').textContent=order.plan;
+  $('suD').textContent=DUR[order.plan];
+  $('suG').textContent=order.price+' €';
+  $('payA').textContent=order.price+' €';
+  coStep(1);openM('mCo');
+}
+function coStep(n){
+  [1,2,3].forEach(i=>{
+    $('co'+i).style.display=i===n?'block':'none';
+    $('cd'+i).classList.toggle('on',i<=n);
+  });
+}
+function selPm(el){document.querySelectorAll('.pm').forEach(p=>p.classList.remove('sel'));el.classList.add('sel')}
+function pay(){
+  const b=$('payB');b.textContent='Wird verarbeitet…';b.disabled=true;
+  setTimeout(()=>{
+    b.disabled=false;b.innerHTML='Jetzt bezahlen · <span id="payA">'+order.price+' €</span>';
+    $('slugO').textContent=slug($('stNames').value||order.tpl.t);
+    coStep(3);confetti();
+  },1400);
+}
+
+/* ============ FX ============ */
+function toast(m){
+  const t=$('toastEl');t.textContent=m;t.classList.add('show');
+  clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2600);
+}
+function confetti(){
+  const z=$('cfz'),E=['🎉','✨','🥂','💛','🎊','⭐','🕊'];
+  for(let i=0;i<46;i++){
+    const s=document.createElement('span');
+    s.className='cf';s.textContent=E[Math.floor(Math.random()*E.length)];
+    s.style.left=Math.random()*100+'vw';
+    s.style.animationDuration=(2.2+Math.random()*2.2)+'s';
+    s.style.animationDelay=(Math.random()*.9)+'s';
+    z.appendChild(s);setTimeout(()=>s.remove(),5200);
+  }
+}
+
+/* ============ SCROLL FX ============ */
+const nav=document.getElementById('nav');
+addEventListener('scroll',()=>nav.classList.toggle('scrolled',scrollY>30));
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>
