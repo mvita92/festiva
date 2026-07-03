@@ -532,7 +532,7 @@ footer .fine{font-size:.76rem;opacity:.65}
         </div>
         <div class="live-sec">
           <div><h5>Bist du dabei?</h5><p>Sag uns bis 4 Wochen vorher Bescheid — wir freuen uns!</p></div>
-          <button class="rsvp-b" id="lvRsvp" style="background:#8f6a1e" onclick="toast('Im echten Template landet das RSVP direkt bei dir. ✨')">Jetzt zusagen</button>
+          <button class="rsvp-b" id="lvRsvp" style="background:#8f6a1e" onclick="toast(t('Im echten Template landet das RSVP direkt bei dir. ✨'))">Jetzt zusagen</button>
         </div>
       </div>
       <div class="studio-cta rv">
@@ -741,6 +741,7 @@ footer .fine{font-size:.76rem;opacity:.65}
 
 <script>
 /* ============ DATA ============ */
+let L='de';const TR=new Map();const t=s=>(L==='en'&&TR.get(s))||s;
 const U=(p)=>`https://images.unsplash.com/${p}?w=680&q=60&auto=format&fit=crop`;
 const T=[
  {id:1,n:"Goldene Ewigkeit",c:"hochzeit",tag:"Hochzeit",p:39,d:"Zeitlose Eleganz mit Goldakzenten und feiner Serifentypografie.",bg:"linear-gradient(150deg,#a8863c,#6e551a)",tn:"linear-gradient(150deg,rgba(168,134,60,.55),rgba(90,68,18,.8))",im:U('photo-1519741497674-611481863552'),e:"Wir heiraten",t:"Anna & Jonas",dt:"24. August 2026 · Schloss Mirabell"},
@@ -810,15 +811,15 @@ function grid(f="alle"){
   <div class="tc rv in">
     <div class="th" style="background:${x.bg}" onclick="if(!event.target.closest('button'))preview(${x.id})">
       ${VT(x)}
-      <span class="badge">${x.tag}</span>
+      <span class="badge">${t(x.tag)}</span>
       <div class="hover-cta">
-        <button class="btn btn-o" style="border-color:#fff;color:#fff" onclick="preview(${x.id})">Vorschau</button>
-        <button class="btn btn-g" onclick="startCheckout('Premium',39,${x.id})">Wählen</button>
+        <button class="btn btn-o" style="border-color:#fff;color:#fff" onclick="preview(${x.id})">${t('Vorschau')}</button>
+        <button class="btn btn-g" onclick="startCheckout('Premium',39,${x.id})">${t('Wählen')}</button>
       </div>
     </div>
     <div class="cb">
-      <h3>${x.n}</h3><p>${x.d}</p>
-      <div class="cf"><span class="pr">ab ${x.p} €</span><span class="stars">★★★★★</span></div>
+      <h3>${x.n}</h3><p>${t(x.d)}</p>
+      <div class="cf"><span class="pr">${t('ab')} ${x.p} €</span><span class="stars">★★★★★</span></div>
     </div>
   </div>`).join('');
 }
@@ -842,14 +843,14 @@ function slug(s){return s.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').
 function fmtDate(v){
   if(!v)return"";
   const d=new Date(v+"T00:00:00");
-  return d.toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'}).toUpperCase();
+  return d.toLocaleDateString(L==='de'?'de-DE':'en-GB',{day:'numeric',month:'long',year:'numeric'}).toUpperCase();
 }
 function studio(){
   const n=$('stNames').value||"Deine Feier";
   $('lvNames').textContent=n;
-  $('lvEye').textContent=OCC[occ].e;
-  $('lvRsvp').textContent=OCC[occ].r;
-  $('lvPh').style.backgroundImage=`url('https://images.unsplash.com/${OCC[occ].im}?w=900&q=60&auto=format&fit=crop')`;
+  $('lvEye').textContent=t(OCC[occ].e);
+  $('lvRsvp').textContent=t(OCC[occ].r);
+  if(!window.customPh)$('lvPh').style.backgroundImage=`url('https://images.unsplash.com/${OCC[occ].im}?w=900&q=60&auto=format&fit=crop')`;
   const parts=[fmtDate($('stDate').value),($('stPlace').value||"").toUpperCase()].filter(Boolean);
   $('lvMeta').textContent=parts.join(" · ");
   $('stUrl').textContent="festiva.de/"+slug(n);
@@ -891,15 +892,15 @@ let reg=false;
 function authMode(r){
   reg=r;
   $('nmF').style.display=r?'block':'none';
-  $('auT').textContent=r?'Konto erstellen':'Willkommen zurück';
-  $('auS').textContent=r?'Kostenlos registrieren — in 30 Sekunden.':'Melde dich an, um deine Feier-Seite zu gestalten.';
-  $('auB').textContent=r?'Registrieren':'Anmelden';
+  $('auT').textContent=r?t('Konto erstellen'):t('Willkommen zurück');
+  $('auS').textContent=r?t('Kostenlos registrieren — in 30 Sekunden.'):t('Melde dich an, um deine Feier-Seite zu gestalten.');
+  $('auB').textContent=r?t('Registrieren'):t('Anmelden');
   $('sw1').style.display=r?'none':'block';
   $('sw2').style.display=r?'block':'none';
 }
 function doLogin(){
   const em=$('email').value.trim();
-  if(!em||!em.includes('@')){toast('Bitte gib eine gültige E-Mail ein.');return}
+  if(!em||!em.includes('@')){toast(t('Bitte gib eine gültige E-Mail ein.'));return}
   const nm=reg?($('regName').value.trim()||em.split('@')[0]):em.split('@')[0];
   user={name:nm.charAt(0).toUpperCase()+nm.slice(1)};
   $('loginBtn').style.display='none';
@@ -907,14 +908,14 @@ function doLogin(){
   $('uName').textContent=user.name;
   $('avL').textContent=user.name[0].toUpperCase();
   closeM('mLogin');
-  toast(`Willkommen, ${user.name}! ✨`);
+  toast(`${t('Willkommen')}, ${user.name}! ✨`);
   if(order.pending){order.pending=false;openCo()}
 }
 function logout(){
   user=null;
   $('loginBtn').style.display='inline-block';
   $('chipUser').style.display='none';
-  toast('Du wurdest abgemeldet.');
+  toast(t('Du wurdest abgemeldet.'));
 }
 
 /* ============ PREVIEW ============ */
@@ -938,20 +939,20 @@ function preview(id){
   $('pvF').innerHTML=`
    <div class="pvv" style="background:${x.bg}">${VT(x)}</div>
    <div style="display:flex;justify-content:center;gap:10px;padding:16px;background:#fff;font-family:'Outfit';font-size:.85rem;color:var(--ink-2);border-bottom:1px solid rgba(31,27,22,.07)">
-     <b style="color:var(--gold-deep)">⏳ Noch 52 Tage</b> · 11 Std. · 26 Min. bis zum Fest
+     <b style="color:var(--gold-deep)">${t('⏳ Noch 52 Tage')}</b>${t(' · 11 Std. · 26 Min. bis zum Fest')}
    </div>
-   <div class="tl"><h5>Der Tag im Überblick</h5>
-     ${tl.map(([t,d])=>`<div class="tl-i"><span class="t">${t}</span><span class="dd"></span><p>${d}</p></div>`).join('')}
+   <div class="tl"><h5>${t('Der Tag im Überblick')}</h5>
+     ${tl.map(([t,d])=>`<div class="tl-i"><span class="t">${t}</span><span class="dd"></span><p>${t(d)}</p></div>`).join('')}
    </div>
-   <div class="pv-gal"><h5>Momente & Galerie</h5>
+   <div class="pv-gal"><h5>${t('Momente & Galerie')}</h5>
      <div class="gg">${gal.map(g=>`<div class="gi" style="background-image:url('${g.im}')"></div>`).join('')}</div>
-     <p style="font-size:.78rem;color:var(--mute);margin-top:10px;font-weight:300">Deine Gäste laden hier nach dem Fest ihre Fotos hoch. 📸</p>
+     <p style="font-size:.78rem;color:var(--mute);margin-top:10px;font-weight:300">${t('Deine Gäste laden hier nach dem Fest ihre Fotos hoch. 📸')}</p>
    </div>
-   <div class="gb"><h5>Gästebuch</h5>
-     ${GBQ.map(([w,q])=>`<div class="gq"><b>${w}:</b> ${q}</div>`).join('')}
+   <div class="gb"><h5>${t('Gästebuch')}</h5>
+     ${GBQ.map(([w,q])=>`<div class="gq"><b>${w}:</b> ${t(q)}</div>`).join('')}
    </div>
-   <div class="live-sec" style="background:var(--cream)"><div><h5 style="font-family:'Fraunces',serif;font-size:1.2rem">Bist du dabei?</h5><p>Wir freuen uns auf dich!</p></div>
-   <button class="rsvp-b" style="background:${x.bg}" onclick="toast('Im echten Template landet die Zusage direkt bei dir. ✨')">Jetzt zusagen</button></div>`;
+   <div class="live-sec" style="background:var(--cream)"><div><h5 style="font-family:'Fraunces',serif;font-size:1.2rem">${t('Bist du dabei?')}</h5><p>${t('Wir freuen uns auf dich!')}</p></div>
+   <button class="rsvp-b" style="background:${x.bg}" onclick="toast(t('Im echten Template landet die Zusage direkt bei dir. ✨'))">Jetzt zusagen</button></div>`;
   $('pvGo').onclick=()=>{closeM('mPrev');startCheckout('Premium',39,x.id)};
   openM('mPrev');
 }
@@ -961,13 +962,13 @@ function startCheckout(plan,price,tplId){
   order.plan=plan;order.price=price;
   if(tplId)order.tpl=T.find(t=>t.id===tplId);
   if(!order.tpl)order.tpl=T[0];
-  if(!user){order.pending=true;openM('mLogin');toast('Bitte melde dich zuerst an.');return}
+  if(!user){order.pending=true;openM('mLogin');toast(t('Bitte melde dich zuerst an.'));return}
   openCo();
 }
 function openCo(){
   $('suT').textContent=order.tpl.n;
   $('suP').textContent=order.plan;
-  $('suD').textContent=DUR[order.plan];
+  $('suD').textContent=t(DUR[order.plan]);
   $('suG').textContent=order.price+' €';
   $('payA').textContent=order.price+' €';
   coStep(1);openM('mCo');
@@ -980,9 +981,9 @@ function coStep(n){
 }
 function selPm(el){document.querySelectorAll('.pm').forEach(p=>p.classList.remove('sel'));el.classList.add('sel')}
 function pay(){
-  const b=$('payB');b.textContent='Wird verarbeitet…';b.disabled=true;
+  const b=$('payB');b.textContent=t('Wird verarbeitet…');b.disabled=true;
   setTimeout(()=>{
-    b.disabled=false;b.innerHTML='Jetzt bezahlen · <span id="payA">'+order.price+' €</span>';
+    b.disabled=false;b.innerHTML=t('Jetzt bezahlen ·')+' <span id="payA">'+order.price+' €</span>';
     $('slugO').textContent=slug($('stNames').value||order.tpl.t);
     coStep(3);confetti();
   },1400);
@@ -1088,6 +1089,75 @@ document.querySelectorAll('.rv').forEach(el=>io.observe(el));
   btn.addEventListener('click',()=>menu.classList.toggle('open'));
   menu.addEventListener('click',()=>menu.classList.remove('open'));
   addEventListener('scroll',()=>menu.classList.remove('open'),{passive:true});
+})();
+</script>
+
+<script>
+/* ============ SPRACHE + EIGENES FOTO ============ */
+(function(){
+  /* Foto hochladen / austauschen (Live-Studio) */
+  var pal=document.getElementById('palRow');
+  var w=document.createElement('div');
+  w.innerHTML='<label class="fl">Eigenes Foto</label><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="occ" id="phBtn" type="button">\ud83d\udcf7 Foto hochladen</button><button class="occ" id="phRm" type="button" style="display:none">\u2715 Foto entfernen</button></div><input type="file" id="stFoto" accept="image/*" style="display:none">';
+  pal.after(w);
+  var fi=document.getElementById('stFoto');
+  document.getElementById('phBtn').addEventListener('click',function(){fi.click()});
+  fi.addEventListener('change',function(){
+    var f=fi.files[0];if(!f)return;
+    var r=new FileReader();
+    r.onload=function(){
+      window.customPh=r.result;
+      document.getElementById('lvPh').style.backgroundImage="url('"+r.result+"')";
+      document.getElementById('phRm').style.display='inline-block';
+      toast(t('Foto übernommen! ✨'));
+    };
+    r.readAsDataURL(f);
+  });
+  document.getElementById('phRm').addEventListener('click',function(){
+    window.customPh=null;fi.value='';
+    document.getElementById('phRm').style.display='none';studio();
+  });
+
+  /* Übersetzungen laden */
+  var PAIRS=[["Anmelden", "Sign in"], ["Live-Studio", "Live Studio"], ["Preise", "Pricing"], ["Über 14.000 Feiern erstellt", "Over 14,000 celebrations created"], ["Eure Feier verdient mehr als eine", "Your celebration deserves more than a"], ["WhatsApp-Gruppe", "WhatsApp group"], ["Erstelle in Minuten eine elegante Webseite für Hochzeit, Geburtstag, Taufe oder jedes andere Fest — mit RSVP, Countdown, Galerie und eigenem Link für deine Gäste.", "Create an elegant website for your wedding, birthday, christening or any other celebration in minutes — with RSVP, countdown, gallery and your own link for your guests."], ["Templates entdecken ↓", "Explore templates ↓"], ["Live ausprobieren", "Try it live"], ["Ø Bewertung", "Avg. rating"], ["bis zur Seite", "to your page"], ["RSVP-Rücklauf", "RSVP response"], ["Zusagen", "RSVPs"], ["📸 Galerie aktiv", "📸 Gallery live"], ["Die Kollektion", "The Collection"], ["Handverlesene Templates für jeden Anlass", "Hand-picked templates for every occasion"], ["Jedes Design vollständig anpassbar — Farben, Schriften, Fotos, Texte. Fahre über eine Karte für die Vorschau.", "Every design is fully customizable — colors, fonts, photos, text. Hover over a card for a preview."], ["Alle", "All"], ["Hochzeit", "Wedding"], ["Geburtstag", "Birthday"], ["Baby & Taufe", "Baby & Christening"], ["Jubiläum", "Anniversary"], ["Party & Mehr", "Party & More"], ["Kindergeburtstag", "Kids' birthday"], ["Babyparty", "Baby shower"], ["Taufe", "Christening"], ["Gartenparty", "Garden party"], ["Abschluss", "Graduation"], ["ab", "from"], ["Vorschau", "Preview"], ["Wählen", "Choose"], ["Zeitlose Eleganz mit Goldakzenten und feiner Serifentypografie.", "Timeless elegance with gold accents and refined serif typography."], ["Zarte Rosétöne und florale Anmutung für romantische Feste.", "Soft rosé tones and floral charm for romantic celebrations."], ["Dramatisch und edel — tiefes Blau trifft auf Champagner.", "Dramatic and elegant — deep blue meets champagne."], ["Bunt, fröhlich, voller Energie — perfekt für runde Geburtstage.", "Colorful, joyful, full of energy — perfect for milestone birthdays."], ["Verspieltes Design mit Tiermotiven für die Kleinsten.", "Playful design with animal motifs for the little ones."], ["Retro-Charme für Jubilare mit Stil — Aged to Perfection.", "Retro charm for stylish celebrants — aged to perfection."], ["Sanfte Pastelltöne für Babyparty oder Gender Reveal.", "Gentle pastels for baby showers or gender reveals."], ["Festlich und liebevoll — für Taufe und Namensfeier.", "Festive and loving — for christenings and naming days."], ["Würdevoll glänzend — für Silber-, Gold- und Firmenjubiläen.", "Gracefully gleaming — for silver, golden and company anniversaries."], ["Lichterketten-Stimmung für laue Abende und Sommerfeste.", "String-light vibes for balmy evenings and summer parties."], ["Knallig und jung — Abschlussfeier, Abi-Ball, Semesterparty.", "Bold and young — graduation parties, proms, campus nights."], ["Minimalistisch-edel für Dinnerpartys und Empfänge.", "Minimalist elegance for dinner parties and receptions."], ["Probier's aus — direkt hier", "Try it — right here"], ["Anlass wählen, Namen eintippen, Farbe klicken. So schnell entsteht deine Seite.", "Pick an occasion, type your names, click a color. That's how fast your page comes together."], ["Dein Fest", "Your celebration"], ["Alle Änderungen erscheinen sofort rechts in der Vorschau.", "Every change appears instantly in the preview."], ["Anlass", "Occasion"], ["💍 Hochzeit", "💍 Wedding"], ["🎂 Geburtstag", "🎂 Birthday"], ["🕊 Taufe", "🕊 Christening"], ["Wer feiert?", "Who's celebrating?"], ["Datum", "Date"], ["Ort", "Venue"], ["Farbwelt", "Color theme"], ["Tage", "Days"], ["Std.", "Hrs"], ["Min.", "Min"], ["Sek.", "Sec"], ["Bist du dabei?", "Will you be there?"], ["Sag uns bis 4 Wochen vorher Bescheid — wir freuen uns!", "Let us know up to 4 weeks ahead — we can't wait!"], ["Diese Seite sichern · ab 19 €", "Claim this page · from €19"], ["Wir heiraten", "We're getting married"], ["Wir feiern", "We're celebrating"], ["Ihr seid eingeladen", "You're invited"], ["Jetzt zusagen", "RSVP now"], ["Ich bin dabei!", "Count me in!"], ["Bin dabei 🥂", "I'm in 🥂"], ["Eigenes Foto", "Your own photo"], ["📷 Foto hochladen", "📷 Upload photo"], ["✕ Foto entfernen", "✕ Remove photo"], ["Foto übernommen! ✨", "Photo applied! ✨"], ["So funktioniert's", "How it works"], ["Von der Idee zur Einladung — in drei Schritten", "From idea to invitation — in three steps"], ["Template wählen", "Choose a template"], ["Stöbere durch die Kollektion oder gestalte direkt im Live-Studio.", "Browse the collection or design right in the Live Studio."], ["Sicher bezahlen", "Pay securely"], ["Einmalig pro Event — per Karte, PayPal oder Klarna. Kein Abo.", "Once per event — by card, PayPal or Klarna. No subscription."], ["Link teilen", "Share your link"], ["Gäste sehen alle Infos, sagen zu und laden Fotos in eure Galerie.", "Guests see all the details, RSVP and upload photos to your gallery."], ["Stimmen", "Testimonials"], ["Gastgeber:innen lieben Festiva", "Hosts love Festiva"], ["„Unsere Hochzeitsseite war in einem Abend fertig. Die Gäste waren begeistert — und wir hatten alle Zusagen an einem Ort.\"", "“Our wedding page was done in one evening. Our guests loved it — and every RSVP was in one place.”"], ["„Für Papas 70er wollten wir etwas Besonderes. Die Foto-Galerie, in die alle Gäste hochladen konnten, war das Highlight.\"", "“For Dad's 70th we wanted something special. The photo gallery every guest could upload to was the highlight.”"], ["„Endlich keine 40 WhatsApp-Nachrichten mit ‚Wo war nochmal die Adresse?'. Ein Link, alles drauf. Genial einfach.\"", "“Finally no 40 WhatsApp messages asking 'what was the address again?'. One link, everything on it. Brilliantly simple.”"], ["Hochzeit, Juni 2026", "Wedding, June 2026"], ["Geburtstag, März 2026", "Birthday, March 2026"], ["Gartenparty, Mai 2026", "Garden party, May 2026"], ["Einmal zahlen. Fertig feiern.", "Pay once. Party on."], ["Kein Abo, keine versteckten Kosten — ein Preis pro Event.", "No subscription, no hidden fees — one price per event."], ["Basis", "Basic"], ["einmalig pro Event", "one-time per event"], ["1 Template deiner Wahl", "1 template of your choice"], ["Eigener Link (festiva.de/…)", "Your own link (festiva.de/…)"], ["RSVP & Gästeliste", "RSVP & guest list"], ["Countdown & Anfahrt", "Countdown & directions"], ["6 Monate online", "6 months online"], ["Basis wählen", "Choose Basic"], ["Am beliebtesten", "Most popular"], ["Alles aus Basis", "Everything in Basic"], ["Foto-Galerie für Gäste", "Photo gallery for guests"], ["Musikwünsche & Gästebuch", "Song requests & guestbook"], ["Passwortschutz", "Password protection"], ["12 Monate online", "12 months online"], ["Premium wählen", "Choose Premium"], ["Alles aus Premium", "Everything in Premium"], ["Eigene Domain inklusive", "Custom domain included"], ["Persönlicher Design-Service", "Personal design service"], ["Mehrsprachige Seite", "Multilingual page"], ["Unbegrenzt online", "Online forever"], ["Deluxe wählen", "Choose Deluxe"], ["6 Monate", "6 months"], ["12 Monate", "12 months"], ["Unbegrenzt", "Unlimited"], ["Fragen?", "Questions?"], ["Häufig gefragt", "Frequently asked"], ["Brauchen meine Gäste ein Konto oder eine App?", "Do my guests need an account or an app?"], ["Nein. Deine Gäste öffnen einfach den Link — Zusagen, Musikwünsche und Foto-Uploads funktionieren direkt im Browser, auf jedem Gerät.", "No. Your guests simply open the link — RSVPs, song requests and photo uploads work right in the browser, on any device."], ["Kann ich das Template nach dem Kauf noch ändern?", "Can I change the template after purchase?"], ["Jederzeit. Texte, Fotos, Farben und sogar das komplette Template kannst du bis zum (und nach dem) Fest anpassen.", "Anytime. You can adjust text, photos, colors and even the entire template up to (and after) the big day."], ["Ist meine Seite privat?", "Is my page private?"], ["Deine Seite ist nicht über Suchmaschinen auffindbar. Ab dem Premium-Paket kannst du sie zusätzlich mit einem Passwort schützen.", "Your page can't be found via search engines. From the Premium plan you can also protect it with a password."], ["Was passiert nach Ablauf der Laufzeit?", "What happens when the term ends?"], ["Du bekommst rechtzeitig eine Erinnerung und kannst günstig verlängern — oder deine Seite inklusive aller Fotos als Andenken herunterladen.", "You'll get a timely reminder and can extend affordably — or download your page with all photos as a keepsake."], ["Kann ich zuerst testen?", "Can I try it first?"], ["Klar — das Live-Studio oben ist kostenlos und ohne Konto nutzbar. Bezahlt wird erst, wenn du deine Seite veröffentlichen willst.", "Sure — the Live Studio above is free and needs no account. You only pay when you want to publish your page."], ["Bereit für eure Feier-Seite?", "Ready for your celebration page?"], ["In drei Minuten steht sie. Und deine Gäste fragen nie wieder nach der Adresse.", "It's up in three minutes. And your guests will never ask for the address again."], ["Jetzt kostenlos starten", "Start free now"], ["Traumhafte Webseiten für jede Feier — mit Liebe gestaltet, in Minuten erstellt.", "Beautiful websites for every celebration — designed with love, built in minutes."], ["Klickbarer Prototyp — Logins und Zahlungen sind simuliert.", "Clickable prototype — logins and payments are simulated."], ["Willkommen zurück", "Welcome back"], ["Melde dich an, um deine Feier-Seite zu gestalten.", "Sign in to design your celebration page."], ["E-Mail", "Email"], ["Passwort", "Password"], ["Noch kein Konto?", "No account yet?"], ["Kostenlos registrieren", "Register for free"], ["Schon ein Konto?", "Already have an account?"], ["Konto erstellen", "Create account"], ["Kostenlos registrieren — in 30 Sekunden.", "Register for free — in 30 seconds."], ["Registrieren", "Register"], ["🛈 Demo — beliebige Eingaben funktionieren, nichts wird gespeichert.", "🛈 Demo — any input works, nothing is stored."], ["Dein Name", "Your name"], ["du@example.com", "you@example.com"], ["So sieht die Seite für deine Gäste aus", "This is what your guests will see"], ["Dieses Template verwenden", "Use this template"], ["Der Tag im Überblick", "The day at a glance"], ["Momente & Galerie", "Moments & gallery"], ["Gästebuch", "Guestbook"], ["Wir freuen uns auf dich!", "We can't wait to see you!"], ["Deine Gäste laden hier nach dem Fest ihre Fotos hoch. 📸", "Your guests upload their photos here after the party. 📸"], ["⏳ Noch 52 Tage", "⏳ 52 days to go"], [" · 11 Std. · 26 Min. bis zum Fest", " · 11 hrs · 26 min until the party"], ["Empfang mit Sekt & Musik", "Reception with bubbly & music"], ["Freie Trauung im Rosengarten", "Open-air ceremony in the rose garden"], ["Dinner an der Festtafel", "Dinner at the banquet table"], ["Eröffnungstanz & Party", "First dance & party"], ["Ankommen & Aperitif", "Arrival & aperitif"], ["Buffet öffnet", "Buffet opens"], ["Überraschung 🤫", "Surprise 🤫"], ["Tanzen bis spät", "Dancing till late"], ["Empfang mit Kaffee & Kuchen", "Coffee & cake reception"], ["Zeremonie / Spiele", "Ceremony / games"], ["Geschenke & Fotos", "Gifts & photos"], ["Gemütlicher Ausklang", "Cozy wind-down"], ["Sektempfang", "Champagne reception"], ["Festakt & Reden", "Ceremony & speeches"], ["Galadinner", "Gala dinner"], ["Tanz & Feuerwerk", "Dancing & fireworks"], ["DJ-Set startet", "DJ set starts"], ["Afterhour für die Harten", "Afterhours for the brave"], ["Ich freue mich riesig auf euch! 💛", "So excited to see you all! 💛"], ["Musikwunsch ist eingetragen — ihr wisst, welcher. 😎", "Song request is in — you know which one. 😎"], ["Wir kommen zu viert und bringen gute Laune mit!", "The four of us are coming and bringing good vibes!"], ["Deine Bestellung", "Your order"], ["Fast geschafft — bitte kurz prüfen.", "Almost done — please review."], ["Paket", "Plan"], ["Laufzeit", "Duration"], ["Gesamt (inkl. MwSt.)", "Total (incl. VAT)"], ["Weiter zur Zahlung →", "Continue to payment →"], ["Bezahlung", "Payment"], ["Wähle deine Zahlungsmethode.", "Choose your payment method."], ["💳 Karte", "💳 Card"], ["Karteninhaber", "Cardholder"], ["Max Mustermann", "John Doe"], ["Kartennummer", "Card number"], ["Gültig bis", "Expiry"], ["Jetzt bezahlen ·", "Pay now ·"], ["Wird verarbeitet…", "Processing…"], ["🔒 Demo — es wird nichts berechnet.", "🔒 Demo — nothing will be charged."], ["Glückwunsch! 🎉", "Congratulations! 🎉"], ["Deine Feier-Seite ist freigeschaltet und bereit zum Gestalten.", "Your celebration page is unlocked and ready to design."], ["Jetzt gestalten", "Start designing"], ["Bitte gib eine gültige E-Mail ein.", "Please enter a valid email."], ["Willkommen", "Welcome"], ["Du wurdest abgemeldet.", "You've been signed out."], ["Bitte melde dich zuerst an.", "Please sign in first."], ["Im echten Template landet die Zusage direkt bei dir. ✨", "In the real template, RSVPs go straight to you. ✨"], ["Im echten Template landet das RSVP direkt bei dir. ✨", "In the real template, the RSVP goes straight to you. ✨"]];
+  PAIRS.forEach(function(p){TR.set(p[0],p[1])});
+
+  /* Textknoten einsammeln */
+  var TXN=[];
+  (function collect(n){
+    for(var i=0;i<n.childNodes.length;i++){
+      var c=n.childNodes[i];
+      if(c.nodeType===3){var s=c.nodeValue.trim();if(s&&TR.has(s))TXN.push([c,c.nodeValue]);}
+      else if(c.nodeType===1&&c.tagName!=='SCRIPT'&&c.tagName!=='STYLE')collect(c);
+    }
+  })(document.body);
+
+  /* Umschalter in der Nav */
+  var bar=document.querySelector('.nav-r');
+  var lb=document.createElement('button');
+  lb.id='langBtn';lb.className='btn btn-o';
+  lb.style.cssText='padding:8px 13px;font-size:.8rem;letter-spacing:.08em';
+  lb.textContent='EN';
+  bar.insertBefore(lb,document.getElementById('loginBtn'));
+
+  function applyLang(){
+    TXN.forEach(function(p){
+      var s=p[1].trim();
+      p[0].nodeValue=(L==='en')?p[1].replace(s,TR.get(s)):p[1];
+    });
+    document.querySelectorAll('input[placeholder]').forEach(function(el){
+      if(!el.dataset.ph)el.dataset.ph=el.placeholder;
+      el.placeholder=(L==='en'&&TR.get(el.dataset.ph))||el.dataset.ph;
+    });
+    var f=document.querySelector('.fc.on');
+    grid(f?f.dataset.f:'alle');
+    studio();
+    document.documentElement.lang=L;
+    lb.textContent=(L==='de')?'EN':'DE';
+    try{localStorage.setItem('festiva-lang',L)}catch(e){}
+  }
+  lb.addEventListener('click',function(){L=(L==='de')?'en':'de';applyLang()});
+  try{if(localStorage.getItem('festiva-lang')==='en'){L='en';applyLang();}}catch(e){}
 })();
 </script>
 </body>
