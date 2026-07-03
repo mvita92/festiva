@@ -808,7 +808,7 @@ function VT(x){
 function grid(f="alle"){
   document.getElementById('tgrid').innerHTML=T.filter(x=>f==="alle"||x.c===f).map(x=>`
   <div class="tc rv in">
-    <div class="th" style="background:${x.bg}">
+    <div class="th" style="background:${x.bg}" onclick="if(!event.target.closest('button'))preview(${x.id})">
       ${VT(x)}
       <span class="badge">${x.tag}</span>
       <div class="hover-cta">
@@ -1010,6 +1010,85 @@ const nav=document.getElementById('nav');
 addEventListener('scroll',()=>nav.classList.toggle('scrolled',scrollY>30));
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
 document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+</script>
+
+<style>
+/* ============ MOBILE ============ */
+#burger{display:none;background:none;border:none;font-size:1.6rem;color:var(--ink);padding:2px 6px;line-height:1}
+#mmenu{display:none;position:fixed;top:62px;left:12px;right:12px;background:var(--paper);border-radius:18px;box-shadow:var(--sh-lg);padding:10px;z-index:70;flex-direction:column}
+#mmenu.open{display:flex}
+#mmenu a{padding:14px 18px;text-decoration:none;color:var(--ink);font-size:1.02rem;border-radius:12px}
+#mmenu a:active{background:var(--cream-2)}
+@media(hover:none){.hover-cta{display:none}}
+@media(max-width:760px){
+  #burger{display:block}
+  nav{padding:12px 4vw}
+  .nav-r{gap:12px}
+  .logo{font-size:1.35rem}
+  .logo .mark{width:28px;height:28px;font-size:.85rem}
+  .btn{padding:10px 18px;font-size:.88rem}
+  .hero{padding:92px 5vw 36px;gap:6px;text-align:center}
+  .hero .k{font-size:.66rem;padding:6px 14px;letter-spacing:.12em}
+  .hero h1{font-size:2.35rem}
+  .hero p.lead{font-size:1rem;margin:18px auto 26px}
+  .hero-cta{justify-content:center}
+  .hero-cta .btn{padding:14px 20px;font-size:.93rem}
+  .stats{gap:20px;justify-content:center;margin-top:34px}
+  .stats b{font-size:1.45rem}
+  .stack{height:340px;margin:4px auto 0;transform:scale(.8);transform-origin:top center}
+  .m1{left:0}.m2{right:-8px}.m3{left:10%}
+  section{padding:60px 5vw}
+  .head{margin-bottom:34px}
+  .head h2{font-size:1.7rem}
+  .head p{font-size:.95rem}
+  .eyebrow{font-size:.68rem}
+  .filters{gap:8px;margin-bottom:28px}
+  .fc{padding:8px 15px;font-size:.84rem}
+  .tgrid{grid-template-columns:1fr;gap:22px}
+  .tc .th{height:210px}
+  .studio-wrap{gap:24px}
+  .panel{padding:26px 20px}
+  .live{padding:50px 18px 34px}
+  .live h3{font-size:1.9rem}
+  .live .cnt{gap:8px}
+  .live .cnt div{padding:8px 8px;min-width:58px}
+  .live .cnt b{font-size:1.1rem}
+  .live-sec{padding:20px 18px}
+  .stage .url{font-size:.62rem;padding:3px 10px}
+  .studio-cta .btn{width:100%}
+  .steps{gap:6px}
+  .step{padding:16px 20px}
+  .quotes{gap:16px}
+  .q{padding:24px 20px}
+  .q p{font-size:1rem}
+  .plans{gap:18px}
+  .plan{padding:32px 24px}
+  .plan .amt{font-size:2.5rem}
+  .faq summary{padding:18px 20px;font-size:.95rem}
+  .faq .a{padding:0 20px 18px;font-size:.9rem}
+  .big-cta{padding:52px 7vw}
+  .big-cta .btn{width:100%}
+  footer{padding:46px 5vw 28px}
+  .pvv{height:290px}
+  .tl,.pv-gal,.gb{padding:20px 20px}
+  .pv-gal .gi{height:72px}
+  .toast{max-width:92vw;text-align:center;font-size:.85rem;padding:12px 20px}
+}
+</style>
+<script>
+/* Burger-Menü (mobil) */
+(function(){
+  const bar=document.querySelector('.nav-r');
+  const btn=document.createElement('button');
+  btn.id='burger';btn.textContent='\u2630';btn.setAttribute('aria-label','Men\u00fc \u00f6ffnen');
+  bar.insertBefore(btn,bar.firstChild);
+  const menu=document.createElement('div');menu.id='mmenu';
+  menu.innerHTML='<a href="#templates">Templates</a><a href="#studio">Live-Studio</a><a href="#preise">Preise</a><a href="#faq">FAQ</a>';
+  document.body.appendChild(menu);
+  btn.addEventListener('click',()=>menu.classList.toggle('open'));
+  menu.addEventListener('click',()=>menu.classList.remove('open'));
+  addEventListener('scroll',()=>menu.classList.remove('open'),{passive:true});
+})();
 </script>
 </body>
 </html>
